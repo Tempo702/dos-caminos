@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dos caminos</title>
+<meta name="claude:search" content="Un mini juego de prueba donde un viajero llega a un cruce en el bosque y elige entre dos caminos. Cada camino muestra un mensaje distinto y se puede volver a empezar. Estilo de póster ilustrado con un bosque al atardecer.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#1f3b2d,#0f1f17);--ink:#fdf6e3;--acc:#ffb347;--card:light-dark(#2c5240,#183326)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+h1{font:700 clamp(32px,8vw,48px)/1.05 Fredoka,sans-serif;margin:20px 16px 4px;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.scene{width:min(100%,560px);padding:0 16px}
+svg{width:100%;height:auto;display:block;border-radius:20px}
+#msg{font-size:18px;text-align:center;margin:16px 8px;min-height:56px}
+.btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:28px}
+button{font:700 18px Fredoka,sans-serif;min-height:52px;padding:0 22px;border:0;border-radius:14px;cursor:pointer;flex:1 1 140px;max-width:240px}
+#izq{background:#7ec8e3;color:#0d2a36}#der{background:var(--acc);color:#3a1d00}
+#otra{background:var(--card);color:var(--ink);border:2px solid var(--ink)}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#hero{transition:transform .9s ease-in-out}
+</style>
+<h1>Dos caminos</h1>
+<div class="scene">
+<svg viewBox="0 0 400 300" role="img" aria-label="Un viajero en un cruce de dos caminos en el bosque">
+<rect width="400" height="300" fill="#ffcf8a"/>
+<circle cx="200" cy="110" r="46" fill="#ff8a3d"/>
+<path d="M0 150 Q100 110 200 140 T400 130 V300 H0Z" fill="#3f7a52"/>
+<path d="M0 185 Q120 160 220 180 T400 170 V300 H0Z" fill="#2c5e3e"/>
+<path d="M185 300 L195 210 L205 210 L215 300Z" fill="#e7c98f"/>
+<path d="M195 215 Q130 190 40 175 L52 168 Q140 180 198 208Z" fill="#9fd6ea"/>
+<path d="M205 215 Q270 190 360 175 L348 168 Q260 180 202 208Z" fill="#ffd08a"/>
+<g fill="#16402a"><path d="M30 190 l18 -50 18 50z"/><path d="M80 200 l16 -44 16 44z"/><path d="M300 200 l16 -46 16 46z"/><path d="M350 192 l18 -52 18 52z"/></g>
+<g id="sign"><rect x="196" y="190" width="6" height="40" fill="#6b3f1f"/><rect x="168" y="186" width="30" height="12" rx="2" fill="#8b5a2b"/><rect x="200" y="186" width="30" height="12" rx="2" fill="#8b5a2b"/></g>
+<g id="hero"><circle cx="200" cy="248" r="9" fill="#f2c9a0"/><rect x="192" y="257" width="16" height="22" rx="6" fill="#c0392b"/><rect x="193" y="278" width="5" height="12" fill="#2b2b2b"/><rect x="202" y="278" width="5" height="12" fill="#2b2b2b"/></g>
+</svg>
+<p id="msg">Llegas a un cruce. ¿Por dónde te vas?</p>
+<div class="btns" id="choices">
+<button id="izq">Camino del río</button>
+<button id="der">Camino del sol</button>
+</div>
+<div class="btns" id="again" hidden><button id="otra">Volver a empezar</button></div>
+</div>
+<script>
+{
+const msg=document.getElementById('msg'),hero=document.getElementById('hero'),ch=document.getElementById('choices'),ag=document.getElementById('again');
+const go=(t,x,y)=>{msg.textContent=t;hero.style.transform=`translate(${x}px,${y}px) scale(.6)`;ch.hidden=true;ag.hidden=false};
+document.getElementById('izq').onclick=()=>go('Sigues el río y encuentras un lago escondido. Te sientas a descansar. ¡Ganaste paz!',-120,-60);
+document.getElementById('der').onclick=()=>go('Subes hacia el sol y llegas a una montaña con un cofre lleno de monedas. ¡Ganaste un tesoro!',120,-60);
+document.getElementById('otra').onclick=()=>{msg.textContent='Llegas a un cruce. ¿Por dónde te vas?';hero.style.transform='';ch.hidden=false;ag.hidden=true};
+}
+</script>
+</body>
+</html>
