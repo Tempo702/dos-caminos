@@ -388,6 +388,8 @@ function genMap(wi){const L=[],CNT=[4,4,5,6,6,7,8,8,9,4];
  for(let l=0;l<9;l++){const A=L[l],B=L[l+1];
   A.forEach(a=>{const sb=[...B].sort((p,q)=>angd(p.a,a.a)-angd(q.a,a.a));a.to.push(sb[0].id);if(sb[1]&&Math.random()<.55&&angd(sb[1].a,a.a)<360/A.length)a.to.push(sb[1].id)});
   B.forEach(b=>{if(!A.some(a=>a.to.includes(b.id))){const near=A.reduce((m,a)=>angd(a.a,b.a)<angd(m.a,b.a)?a:m);near.to.push(b.id)}})}
+ const NR=['cura','arma','poder','yunque','reclutar','misterio'];
+ for(let l=1;l<9;l++)L[l].forEach(b=>{if(b.t==='mini'||(l===8&&wi===0))return;const bad=new Set(L[l-1].filter(a=>a.to.includes(b.id)).map(a=>a.t));if(l===7&&wi===0)bad.add('cura');if(!NR.includes(b.t)||!bad.has(b.t))return;const ok=TYPES.filter(([t])=>!bad.has(t)||!NR.includes(t));b.t=wpick(ok)});
  return L}
 const nodeOf=id=>{const [l,i]=id.split('-');return S.run.map[l][i]};
 const wk=()=>S.run.route[S.run.wi]||S.run.route[S.run.route.length-1];const fz=()=>S.run.fase||1;const gf=l=>(fz()-1)*40+S.run.wi*10+l;
