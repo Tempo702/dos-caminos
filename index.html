@@ -269,7 +269,7 @@ const POW={
  sangre:{n:'Sanguijuela',d:'Te curas el 15% del daño que haces'},espinas:{n:'Espinas',d:'Los tanques devuelven 4 de daño al ser golpeados'}
 };
 const CON={elfico:{n:'Contrato élfico',cost:15,d:'Aparecen elfas en tus expediciones: Flora, Ivy y Sakura.'},herreros:{n:'Contrato con herreros',cost:25,d:'Más probabilidad de armas raras, épicas y míticas.'}};
-const NT={misterio:{n:'Misterio',c:'#e6e2ff'},combate:{n:'Combate',c:'#ff7a1a'},arma:{n:'Arma',c:'#ffd23f'},poder:{n:'Poder',c:'#b26bff'},cura:{n:'Curación',c:'#39ff9c'},reclutar:{n:'Reclutar',c:'#00e5ff'},mini:{n:'Miniboss',c:'#ff2fa0'},boss:{n:'Jefe',c:'#ff2fa0'}};
+const NT={misterio:{n:'Misterio',c:'#e6e2ff'},combate:{n:'Combate',c:'#ff7a1a'},arma:{n:'Arma',c:'#ffd23f'},poder:{n:'Poder',c:'#b26bff'},cura:{n:'Curación',c:'#39ff9c'},reclutar:{n:'Reclutar',c:'#00e5ff'},mini:{n:'Miniboss',c:'#ff2fa0'},boss:{n:'Jefe',c:'#ff2fa0'},yunque:{n:'Yunque',c:'#c9d0ff'}};
 const IC={
  combate:'<path d="M4 20L17 7M15 4l5 0 0 5M20 20L7 7M4 9V4h5"/>',
  arma:'<path d="M6 4h12l3 5-9 11L3 9zM3 9h18M9 4l3 16 3-16"/>',
@@ -278,7 +278,8 @@ const IC={
  misterio:'<path d="M8.5 9a3.5 3.5 0 1 1 5.2 3c-1.2.7-1.7 1.4-1.7 2.8M12 19h.01" stroke-width="2.8"/>',
  reclutar:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',
  mini:'<path d="M5 11a7 7 0 1 1 14 0v4h-3v4H8v-4H5z"/><circle cx="9.5" cy="11" r="1.3"/><circle cx="14.5" cy="11" r="1.3"/>',
- boss:'<path d="M3 19h18M4 16L3 7l5 4 4-6 4 6 5-4-1 9z"/>'
+ boss:'<path d="M3 19h18M4 16L3 7l5 4 4-6 4 6 5-4-1 9z"/>',
+ yunque:'<path d="M3 8h13c0 3 2 4 5 4v1H16l-2 3h2v3H7v-3h2l-2-3H5C4 13 3 11 3 8z"/>'
 };
 const icon=t=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[t]}</svg>`;
 
@@ -361,7 +362,8 @@ function syns(p){const r=p.map(u=>HER[u.id].role),c=k=>r.filter(x=>x===k).length
  return o}
 function synMul(t){const s=syns(S.run.party).map(x=>x.k);let m=1;if(s.includes('equilibrio'))m*=1.1;if(t==='mag'&&s.includes('arcano'))m*=1.2;if(t==='fis'&&s.includes('flechas'))m*=1.2;return m}
 const afin=(u,w)=>!!(w&&w.e&&w.e===HER[u.id].e);
-const gainIf=(u,w)=>{const b=w.t===HER[u.id].t?RAR[w.r].b:Math.round(RAR[w.r].b/2);return afin(u,w)?Math.ceil(b*1.5):b};
+const wb=w=>RAR[w.r].b+(w.x||0);
+const gainIf=(u,w)=>{const b=w.t===HER[u.id].t?wb(w):Math.round(wb(w)/2);return afin(u,w)?Math.ceil(b*1.5):b};
 const wName=w=>`${w.name}${w.e?' de '+EL[w.e].n.toLowerCase():''} (${RAR[w.r].k.toLowerCase()})`;
 const hel=u=>u.w&&u.w.e?u.w.e:HER[u.id].e;
 const hdef=u=>Math.max(0,HER[u.id].def+(u.rar||0)+Math.floor((u.lvl-1)/2)+(dei('mundo')?2:0)-(dei('quetzal')?1:0)+(pas('escudo')?3:0)),hatk=u=>Math.round(HER[u.id].atk*rmul(u))+2*(u.lvl-1)+(u.w?gainIf(u,u.w):0)+(spk(u.id)==='humano'?1:0);
@@ -371,7 +373,7 @@ function heroDmg(u,e,noCrit){const h=HER[u.id],t=h.t,s=spk(u.id);let d=hatk(u);
 function weakTxt(w){const a=[];if(w.fis>1)a.push('débil a físico');if(w.mag>1)a.push('débil a magia');if(w.fis<1)a.push('resiste físico');if(w.mag<1)a.push('resiste magia');return a.join(' · ')}
 
 function wpick(list){let t=list.reduce((a,b)=>a+b[1],0),x=Math.random()*t;for(const [k,w] of list){if((x-=w)<0)return k}return list[0][0]}
-const TYPES=[['combate',38],['arma',14],['poder',11],['cura',10],['reclutar',12],['misterio',11]];
+const TYPES=[['combate',38],['arma',14],['poder',11],['cura',10],['reclutar',12],['misterio',11],['yunque',6]];
 const MEV={neblina:{n:'Neblina temporal',d:'No ves qué hay en las siguientes casillas.',c:'#c9d0ff'},sangre:{n:'Luna de sangre',d:'Enemigos 25% más fuertes, pero dan 50% más oro y experiencia.',c:'#ff4a4a'},estrellas:{n:'Lluvia de estrellas',d:'Todo combate da el doble de oro.',c:'#ffd23f'},eclipse:{n:'Eclipse',d:'La magia pega 25% más; lo físico, 15% menos.',c:'#b26bff'},llena:{n:'Luna llena',d:'Lo físico pega 25% más; la magia, 15% menos.',c:'#ff7a1a'}};
 const rollEv=()=>wpick([['',45],['neblina',17],['sangre',10],['estrellas',10],['eclipse',9],['llena',9]]);
 const mk=n=>n.mk||(n.mk=pick(W[wk()].minis));
@@ -398,6 +400,7 @@ function goNode(id){const r=S.run;if(r.pending||!reach().includes(id))return;r.a
  else if(n.t==='poder')r.pending={kind:'poder',opts:shuffle(Object.keys(POW).filter(k=>!r.powers.includes(k))).slice(0,2)};
  else if(n.t==='cura'){r.party.forEach(u=>{const m=mhp(u);u.hp=Math.min(m,u.hp+Math.round(m*.4*healMul()))});r.pending={kind:'cura'}}
  else if(n.t==='misterio')return mystery();
+ else if(n.t==='yunque')r.pending={kind:'yunque',fe:'agua',ft:'fis'};
  else{const pool=Object.keys(HER).filter(k=>(!HER[k].c||meta.con[HER[k].c])&&!r.party.some(u=>u.id===k));r.pending={kind:'reclutar',opts:shuffle(pool).slice(0,2).map(id=>({id,rar:rollRar(id)})),chosen:null}}
  render()}
 
@@ -514,12 +517,12 @@ async function round(){const c=S.run.combat;if(!c||c.busy)return;c.busy=true;c.r
  if(c.en.every(e=>e.hp<=0)){await wait(T(450));return win()}
  if(S.run.party.every(u=>u.hp<=0)){c.lost=1;log('Tu grupo ha caído. Revisa el registro para ver qué pasó.');lossBar();return}
  c.busy=false;stx();if(c.focus!=null&&c.en[c.focus].hp<=0){c.focus=null;markSel()}loop(350)}
-function win(){const r=S.run,c=r.combat,l=gf(nodeOf(r.at).l),evm=r.ev==='sangre'?1.5:1,xp=Math.round((c.type==='boss'?40:c.type==='mini'?24:8+l*2)*evm),gold=Math.round((R(4,8)+l+(c.type==='mini'?15:0))*(dei('quetzal')?1.2:1)*evm*(r.ev==='estrellas'?2:1));r.gold+=gold;r.kills+=c.en.length;
+function win(){const r=S.run,c=r.combat,l=gf(nodeOf(r.at).l),evm=r.ev==='sangre'?1.5:1,xp=Math.round((c.type==='boss'?40:c.type==='mini'?24:8+l*2)*evm),gold=Math.round((R(4,8)+l+(c.type==='mini'?15:0))*(dei('quetzal')?1.2:1)*evm*(r.ev==='estrellas'?2:1));r.gold+=gold;r.kills+=c.en.length;r.cr=r.cr||{agua:0,tierra:0,fuego:0,planta:0};const crg={};c.en.forEach(e=>{const el=e.e||EN[e.k].e;if(!(el in r.cr))return;const n=EN[e.k].boss===2?5:EN[e.k].boss===1?3:1;r.cr[el]+=n;crg[el]=(crg[el]||0)+n});const crt=Object.entries(crg).map(([k,n])=>`+${n} ${eb(k)}`).join(' ');
  if(pas('regen'))r.party.forEach(u=>{if(u.hp>0)u.hp=Math.min(mhp(u),u.hp+Math.round(mhp(u)*.15))});
  if(syns(r.party).some(s=>s.k==='equilibrio'))r.party.forEach(u=>{if(u.hp>0)u.hp=Math.min(mhp(u),u.hp+Math.round(mhp(u)*.1))});
  const ups=[];r.party.forEach(u=>{if(u.hp<=0)u.hp=1;u.xp+=xp;while(u.xp>=10*u.lvl){const b=mhp(u);u.xp-=10*u.lvl;u.lvl++;u.hp+=mhp(u)-b;ups.push(`${nm(u)} sube a nivel ${u.lvl}`)}});
- r.combat=null;if(c.type==='boss'){r.party.forEach(u=>u.hp=mhp(u));if(c.en[0].k==='arana'&&!meta.spider){meta.spider=1;saveMeta()}const bn=EN[c.en[0].k].n,nf=r.route.length>=4,egg=Math.random()<.4?giveEgg().n:null;r.pending={kind:'boss',egg,xp,gold,ups,bn,nf,pas:shuffle(Object.keys(PAS).filter(k=>!(r.pas||[]).includes(k))).slice(0,2),ws:[rollW(2,1),rollW(2,1)]};S.screen='map';return render()}
- r.pending={kind:c.type==='mini'?'mini':'xp',xp,gold,ups};S.screen='map';render()}
+ r.combat=null;if(c.type==='boss'){r.party.forEach(u=>u.hp=mhp(u));if(c.en[0].k==='arana'&&!meta.spider){meta.spider=1;saveMeta()}const bn=EN[c.en[0].k].n,nf=r.route.length>=4,egg=Math.random()<.4?giveEgg().n:null;r.pending={kind:'boss',crt,egg,xp,gold,ups,bn,nf,pas:shuffle(Object.keys(PAS).filter(k=>!(r.pas||[]).includes(k))).slice(0,2),ws:[rollW(2,1),rollW(2,1)]};S.screen='map';return render()}
+ r.pending={kind:c.type==='mini'?'mini':'xp',xp,gold,ups,crt};S.screen='map';render()}
 function endRun(won){const r=S.run,l=(fz()-1)*40+r.wi*10+(r.at?nodeOf(r.at).l+1:0),f=l*2+r.kills+Math.floor(r.gold/5)+(fz()-1)*20;meta.fama+=f;const st0=petStage();if(meta.pet)meta.pet.xp+=l;const st1=petStage();saveMeta();S.end={won,l,fase:fz(),kills:r.kills,f,gold:r.gold,grow:st1>st0?st1:0};S.run=null;S.screen='end';render()}
 
 /* vistas */
@@ -528,9 +531,9 @@ const ri=role=>`<span class="ri" style="--c:${RI[role][0]}" title="${role}"><svg
 const WI={fis:RI.Guerrero[1],mag:RI.Maga[1]};
 const who=(u,extra='')=>{const h=HER[u.id||u],rr=u.rar||0;return`<span class="hh"><span class="face ${rr===4?'legf':''}" style="${rr?'box-shadow:0 0 0 2px '+RR[rr].c:''}">${heroSVG(u.id||u,1)}</span><span><b style="${rr?'color:'+RR[rr].c:''}">${nm(u.id?u:{id:u,rar:0})}</b><small>${ri(h.role)} ${eb(h.e)} ${h.role}${extra}</small></span></span>`};
 const bar=(k,v,mx,c)=>`<span class="st" style="--c:${c}"><em>${k}</em><i><b style="width:${Math.min(100,100*v/mx)}%"></b></i><strong>${v}</strong></span>`;
-function eqInfo(u,w){const h=HER[u.id],b=RAR[w.r].b,same=w.t===h.t,base=same?b:Math.round(b/2),fin=gainIf(u,w),lab=h.t==='fis'?'ATK':'MAG',now=hatk(u),nw=now-(u.w?gainIf(u,u.w):0)+fin;
+function eqInfo(u,w){const h=HER[u.id],b=wb(w),same=w.t===h.t,base=same?b:Math.round(b/2),fin=gainIf(u,w),lab=h.t==='fis'?'ATK':'MAG',now=hatk(u),nw=now-(u.w?gainIf(u,u.w):0)+fin;
  return`<span class="eqi"><span>${same?`Arma ${w.t==='fis'?'física':'mágica'} en héroe ${w.t==='fis'?'físico':'mágico'}: +${b}`:`Arma ${w.t==='fis'?'física':'mágica'} en héroe ${h.t==='fis'?'físico':'mágico'}: solo la mitad, +${base}`}</span>${afin(u,w)?`<span style="color:${EL[w.e].c}">Afinidad de ${EL[w.e].n} (mismo elemento): ×1.5 → +${fin}</span>`:''}<span class="gold">${lab} ${now} → ${nw}</span><span class="mut">Atacaría con ${EL[w.e].n}${hel(u)!==w.e?' (antes '+EL[hel(u)].n+')':''}</span></span>`}
-const wLine=w=>`<span class="wl" style="--rc:${RAR[w.r].c}">${eb(w.e)}<b>${w.name}</b><small>${RAR[w.r].k} · ${w.t==='fis'?'física':'mágica'} · +${RAR[w.r].b}</small></span>`;
+const wLine=w=>`<span class="wl" style="--rc:${RAR[w.r].c}">${eb(w.e)}<b>${w.name}</b><small>${RAR[w.r].k} · ${w.t==='fis'?'física':'mágica'} · +${wb(w)}</small></span>`;
 function vInv(){const r=S.run,inv=r.inv||[],sel=S.isel;return`<div class="ov"><div class="box" role="dialog" aria-label="Inventario"><div class="bh"><h2>Inventario</h2><button class="ghost sm" data-act="iclose">Cerrar</button></div>
 <p class="mut">${sel!=null?'Elige a qué héroe se la equipas.':'Toca un arma guardada para equiparla. Si el héroe ya tenía una, esa vuelve al inventario.'}</p>
 <h3>Armas guardadas <small class="mut">${inv.length}</small></h3>${inv.length?`<div class="invl">${inv.map((w,k)=>`<div class="invi ${sel===k?'on':''}"><button class="card" data-act="isel:${k}">${wLine(w)}</button><button class="ghost sm" data-act="idel:${k}" aria-label="Tirar">Tirar</button></div>`).join('')}</div>`:'<p class="mut">Vacío. Cuando encuentres un arma, elige "Guardar en inventario".</p>'}
@@ -548,6 +551,7 @@ const GUIA=[
  ['Elementos','Agua › Tierra › Fuego › Planta › Agua. El que gana pega ×1.5 y el que pierde ×0.67. Cuenta al atacar y al recibir.'],
  ['Armas','Suman daño según rareza: común +2, rara +4, épica +7, mítica +12, legendaria +18. Si el tipo no coincide con el héroe (arma mágica en un tanque físico), solo da la mitad. Si el elemento coincide con el del héroe, ×1.5 (afinidad). Quien la lleva ataca con el elemento del arma.'],
  ['Rarezas de héroes','Común ×1, Raro ×1.15, Épico ×1.3, Mítico ×1.5, Legendario ×1.9 en vida y ataque, y +1 de defensa por cada rareza. El legendario cambia de nombre y brilla.'],
+ ['Cristales y yunque','Cada enemigo vencido suelta un cristal de su elemento (miniboss 3, jefe 5). En el yunque, 3 cristales del elemento del arma le suben +1 de daño (máximo +5). También puedes forjar: rara 5 cristales y 40 oro, épica 12 y 80, legendaria 25 y 150.'],
  ['Niveles','Ganas experiencia en cada combate. Cada nivel da +12% de vida, +2 de ataque y +1 de defensa cada 2 niveles. Los reclutas llegan al 75% del nivel de tu grupo.'],
  ['Escudo','El bardo pone escudo a todo el grupo. Absorbe daño antes que la vida y se suma si le ponen otro.'],
  ['Canción','Cada canción del bardo da +10% de daño a todo el grupo, hasta +30%. Dura todo el combate.'],
@@ -608,15 +612,30 @@ function vCombat(){const c=S.run.combat;
  const fs=c.en.map(foeH).join('');setTimeout(stx,0);
  return`<section><div class="scene" id="scene" style="background:${W[wk()].scene}"><div class="rays"></div>${W[wk()].deco?PICADO:""}${c.lost?'<div class="lostban">Derrota</div>':''}<div class="side party">${hs}</div><div class="side foes">${fs}</div></div>
 <div class="cbar"><p id="clog" aria-live="polite">${c.amb?'¡Emboscada! El misterio era una trampa.':c.type==='boss'?'¡'+EN[W[wk()].boss].n+'! Ataques: '+BSK[W[wk()].boss].slice(0,4).join(', ')+'.':c.type==='mini'?'Miniboss: vencerlo da mejor botín.':'Combate automático. Toca un enemigo para que todos se enfoquen en él.'}</p>${c.lost?'<button class="btn" data-act="lostend">Ver resultados</button>':`<button class="ghost" id="spd" data-act="spd">Velocidad x${meta.spd||1}</button>`}</div><ol class="blog" id="blog" aria-label="Registro de batalla"></ol>${synRow()}</section>`}
+const CRC=()=>S.run.cr||(S.run.cr={agua:0,tierra:0,fuego:0,planta:0});
+const crTxt=()=>Object.keys(EL).map(k=>`${eb(k)}${CRC()[k]}`).join(' ');
+const crTot=()=>Object.values(CRC()).reduce((a,b)=>a+b,0);
+const FORJA=[[1,5,40],[2,12,80],[4,25,150]],TMAX=5;
+function vYunque(){const r=S.run,p=r.pending,cr=CRC();
+ const ws=[...r.party.map((u,i)=>u.w?['p'+i,u.w,nm(u)]:null),...(r.inv||[]).map((w,i)=>['i'+i,w,'Inventario'])].filter(Boolean);
+ return`<h2>Yunque</h2><p class="mut">Tus cristales: ${crTxt()} · Oro: ${r.gold}</p>
+ <h3 class="rh">Templar un arma</h3><p class="mut">3 cristales del elemento del arma = +1 de daño. Máximo +${TMAX} por arma.</p>
+ ${ws.length?`<div class="cards">${ws.map(([id,w,who])=>{const no=(w.x||0)>=TMAX||!w.e||cr[w.e]<3;return`<button class="card" data-act="temp:${id}" ${no?'disabled':''}>${wLine(w)}<span>${who} · ${(w.x||0)>=TMAX?'Ya está al máximo':'Cuesta 3 '+(w.e?EL[w.e].n:'')}</span></button>`}).join('')}</div>`:'<p>No tienes armas para templar.</p>'}
+ <h3 class="rh">Forjar un arma nueva</h3><p class="mut">Usa cristales de cualquier elemento, más oro. Tú eliges el elemento y el tipo.</p>
+ <div class="acts">${Object.keys(EL).map(k=>`<button class="${p.fe===k?'btn':'ghost'} sm" data-act="fe:${k}">${eb(k)} ${EL[k].n}</button>`).join('')}</div>
+ <div class="acts"><button class="${p.ft==='fis'?'btn':'ghost'} sm" data-act="ft:fis">Física</button><button class="${p.ft==='mag'?'btn':'ghost'} sm" data-act="ft:mag">Mágica</button></div>
+ <div class="cards">${FORJA.map(([rr,c,g],i)=>`<button class="card" style="border-color:${RAR[rr].c}" data-act="forja:${i}" ${crTot()<c||r.gold<g?'disabled':''}><b style="color:${RAR[rr].c}">${RAR[rr].k}</b><span>+${RAR[rr].b} de daño · ${c} cristales y ${g} oro</span></button>`).join('')}</div>
+ <div class="acts"><button class="ghost" data-act="cont">Irte</button></div>`}
 function vPending(){const p=S.run.pending,r=S.run;
- if(p.kind==='xp'||p.kind==='mini'){let h=`<h2>Victoria</h2><p class="big">+${p.xp} XP para cada héroe · +${p.gold} oro</p>${p.ups.length?`<ul class="ups">${p.ups.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<p class="mut">Los caídos se levantan con 1 de vida.</p>`;
+ if(p.kind==='xp'||p.kind==='mini'){let h=`<h2>Victoria</h2><p class="big">+${p.xp} XP para cada héroe · +${p.gold} oro</p>${p.crt?`<p class="mut">Cristales: ${p.crt}</p>`:''}${p.ups.length?`<ul class="ups">${p.ups.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<p class="mut">Los caídos se levantan con 1 de vida.</p>`;
   return h+(p.kind==='mini'?`<h3>Botín del miniboss: elige uno</h3><div class="cards"><button class="card" data-act="mini:arma"><b>Arma épica o mejor</b><span>Rareza épica o mítica garantizada.</span></button><button class="card" data-act="mini:poder"><b>Poder</b><span>Elige entre dos.</span></button><button class="card" data-act="mini:cura"><b>Curación total</b><span>Todo el grupo a vida completa.</span></button></div>`:`<div class="acts"><button class="btn" data-act="cont">Seguir</button></div>`)}
- if(p.kind==='boss')return`<h2>${p.bn} cae</h2><p class="big">+${p.xp} XP · +${p.gold} oro · grupo curado</p>${p.ups.length?`<ul class="ups">${p.ups.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${p.egg?`<p class="eggline">Entre los restos encuentras un huevo: ${p.egg} llegará a tu hogar.</p>`:''}${p.bn==='Araña del Tiempo'?'<p class="eggline">La telaraña tiembla. Algo nuevo se ha desbloqueado… (próximamente)</p>':''}<h3>Recompensa mayor: elige una</h3><p class="mut">${p.nf?'Completaste la fase '+fz()+'. La fase '+(fz()+1)+' viene más difícil.':'Lo que sigue es más duro. Elige una:'}</p><h3 class="rh">Poder para el equipo</h3><div class="cards two">${p.pas.map(k=>`<button class="card major" data-act="pas:${k}"><small class="mut">Pasiva grupal</small><b>${PAS[k].n}</b><span>${PAS[k].d}</span></button>`).join('')}</div><h3 class="rh">Poder para un héroe</h3><div class="cards two">${(p.ws||[]).map((w,i)=>`<button class="card major" style="border-color:${RAR[w.r].c}" data-act="bw:${i}"><small class="mut">Arma ${RAR[w.r].k.toLowerCase()}</small><b style="color:${RAR[w.r].c}">${w.name}</b><span>${w.t==='fis'?'Física':'Mágica'} · ${eb(w.e)} ${EL[w.e].n} · +${RAR[w.r].b} de daño</span></button>`).join('')}</div>`;
+ if(p.kind==='boss')return`<h2>${p.bn} cae</h2><p class="big">+${p.xp} XP · +${p.gold} oro · grupo curado</p>${p.crt?`<p class="mut">Cristales: ${p.crt}</p>`:''}${p.ups.length?`<ul class="ups">${p.ups.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${p.egg?`<p class="eggline">Entre los restos encuentras un huevo: ${p.egg} llegará a tu hogar.</p>`:''}${p.bn==='Araña del Tiempo'?'<p class="eggline">La telaraña tiembla. Algo nuevo se ha desbloqueado… (próximamente)</p>':''}<h3>Recompensa mayor: elige una</h3><p class="mut">${p.nf?'Completaste la fase '+fz()+'. La fase '+(fz()+1)+' viene más difícil.':'Lo que sigue es más duro. Elige una:'}</p><h3 class="rh">Poder para el equipo</h3><div class="cards two">${p.pas.map(k=>`<button class="card major" data-act="pas:${k}"><small class="mut">Pasiva grupal</small><b>${PAS[k].n}</b><span>${PAS[k].d}</span></button>`).join('')}</div><h3 class="rh">Poder para un héroe</h3><div class="cards two">${(p.ws||[]).map((w,i)=>`<button class="card major" style="border-color:${RAR[w.r].c}" data-act="bw:${i}"><small class="mut">Arma ${RAR[w.r].k.toLowerCase()}</small><b style="color:${RAR[w.r].c}">${w.name}</b><span>${w.t==='fis'?'Física':'Mágica'} · ${eb(w.e)} ${EL[w.e].n} · +${wb(w)} de daño</span></button>`).join('')}</div>`;
  if(p.kind==='fork'){const one=p.opts.length===1;return`${p.nf?`<h2>Fase ${fz()+1}</h2><p class="big">Los mundos se abren de nuevo, y ahora son más peligrosos.</p>`:''}<h3>${p.opts[0]==='nexo'?'Todos los hilos llevan al centro':one?'El camino sigue':'El camino se divide'}</h3><p class="mut">${one?'Solo queda una ruta.':'Elige con lo que ves. No hay vuelta atrás.'}</p><div class="cards">${p.opts.map((k,i)=>`<button class="card" data-act="fork:${k}"><b>${meta.worlds[k]?W[k].n:(one?'Adelante':i?'Camino derecho':'Camino izquierdo')}</b><span>${W[k].hint}</span>${W[k].dei===meta.deity?`<span style="color:${DEI[meta.deity].c}">Sientes la presencia de ${DEI[meta.deity].n}.</span>`:''}${meta.worlds[k]?`<span class="mut">${W[k].d}</span>`:''}</button>`).join('')}</div>`}
- if(p.kind==='arma'){const w=p.w;return`<h2>Arma encontrada</h2>${p.ev?`<p class="mut">${p.ev}</p>`:''}<div class="wcard" style="--rc:${RAR[w.r].c}"><b><span class="ri" style="--c:${RAR[w.r].c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${WI[w.t]}</svg></span> ${w.name}</b><span>${RAR[w.r].k} · ${w.t==='fis'?'física':'mágica'} · ${eb(w.e)} ${EL[w.e].n} · +${RAR[w.r].b} de daño</span></div><p>Equípala a un héroe. Si no es de su tipo, solo da la mitad del bonus. Quien la lleve ataca con su elemento. Si es del mismo elemento que el héroe, rinde 50% más.</p>
+ if(p.kind==='arma'){const w=p.w;return`<h2>Arma encontrada</h2>${p.ev?`<p class="mut">${p.ev}</p>`:''}<div class="wcard" style="--rc:${RAR[w.r].c}"><b><span class="ri" style="--c:${RAR[w.r].c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${WI[w.t]}</svg></span> ${w.name}</b><span>${RAR[w.r].k} · ${w.t==='fis'?'física':'mágica'} · ${eb(w.e)} ${EL[w.e].n} · +${wb(w)} de daño</span></div><p>Equípala a un héroe. Si no es de su tipo, solo da la mitad del bonus. Quien la lleve ataca con su elemento. Si es del mismo elemento que el héroe, rinde 50% más.</p>
 <div class="cards">${r.party.map((u,i)=>`<button class="card" data-act="equip:${i}">${who(u,' · '+(HER[u.id].t==='fis'?'físico':'mágico'))}<span>Ahora: ${u.w?wName(u.w):'sin arma'} · ataca con ${EL[hel(u)].n}</span>${eqInfo(u,w)}</button>`).join('')}</div><div class="acts"><button class="ghost" data-act="stash">Guardar en inventario</button><button class="ghost" data-act="discard">Dejarla</button></div>`}
  if(p.kind==='poder')return`<h2>Elige un poder</h2>${p.opts.length?`<div class="cards">${p.opts.map(k=>`<button class="card" data-act="power:${k}"><b>${POW[k].n}</b><span>${POW[k].d}</span></button>`).join('')}</div>${!p.rr&&Object.keys(POW).length-r.powers.length>2?`<div class="acts"><button class="ghost" data-act="reroll" ${r.gold<10?'disabled':''}>Cambiar opciones · 10 oro</button></div>`:''}`:'<p>Ya tienes todos los poderes de este mundo.</p><div class="acts"><button class="btn" data-act="cont">Seguir</button></div>'}`;
  if(p.kind==='evento')return`<h2>${p.h}</h2><p>${p.p}</p><div class="acts">${(p.ch||[['cont','Seguir']]).map(([a,t,dis],i)=>`<button class="${i?'ghost':'btn'}" data-act="${a}" ${dis?'disabled':''}>${t}</button>`).join('')}</div>`;
+ if(p.kind==='yunque')return vYunque();
  if(p.kind==='cura')return`<h2>Manantial tibio</h2><p>El grupo recupera 40% de vida.</p><div class="acts"><button class="btn" data-act="cont">Seguir</button></div>`;
  if(p.chosen){const nu={id:p.chosen.id,lvl:recLvl(),rar:p.chosen.rar||0,w:null},nh=HER[nu.id];return`<h2>Grupo lleno</h2><div class="newc">${who(nu,' · nivel '+nu.lvl+' · '+EL[nh.e].n)}</div><p class="mut">Para sumarlo, suelta a alguien. Pasa el mouse sobre cada uno para comparar.</p><div class="cards">${r.party.map((u,i)=>`<button class="card cmpc" data-act="replace:${i}">${who(u,' · nivel '+u.lvl)}<span class="mut">Soltar</span>${cmpH(nu,u)}</button>`).join('')}</div><div class="acts"><button class="ghost" data-act="skip">Mejor no</button></div>`};
  return`<h2>${p.ev?'Un encuentro':'Reclutar'}</h2>${p.ev?`<p>${p.ev}</p>`:''}<p class="mut">Máximo 4 en el grupo. Quien se una llega a nivel ${recLvl()}, un poco por debajo de tu grupo.</p>${p.opts.length?`<div class="cards">${p.opts.map((o,i)=>heroCard(o.id,'recruit:'+i,o.rar)).join('')}</div>`:'<p>No queda nadie nuevo por reclutar.</p>'}<div class="acts"><button class="ghost" data-act="skip">Seguir sin reclutar</button></div>`}
@@ -633,7 +652,7 @@ function vEnd(){const e=S.end;return`<section class="end"><h2>Tu aventura termin
 <div class="stats"><div><b>${e.l}</b><span>pisos</span></div><div><b>${e.kills}</b><span>enemigos</span></div><div><b>${e.gold}</b><span>oro</span></div><div class="hl"><b>+${e.f}</b><span>fama</span></div></div>${meta.pet?`<div class="petend"><span class="petspr bob">${petSVG()}</span><p>${e.grow?`<b>¡${petName()} ${e.grow===1?'nació':'creció'}!</b> Ahora es ${STG[e.grow].n.toLowerCase()}.`:`${petName()} ganó ${e.l} de experiencia.`}</p></div>`:''}<div class="acts"><button class="btn" data-act="home">Volver a casa</button></div></section>`}
 const power=()=>Math.round(S.run.party.reduce((a,u)=>a+hatk(u)*2+mhp(u)/4+hdef(u)*2+hspd(u),0));
 function hud(){const r=S.run,l=r.at?nodeOf(r.at).l+1:0,d=meta.deity&&DEI[meta.deity];return`<div class="hudbar" style="--dc:${d?d.c:'#00e5ff'}">${meta.pet?`<span class="hpet" title="${petName()} · ${STG[petStage()].n}">${petSVG()}</span>`:''}<div class="hn"><b>${esc(meta.name||'Aventurero')}</b><small>${d?'Bajo '+d.n:''}${meta.pet?' · '+petName()+' ('+STG[petStage()].n.toLowerCase()+')':''}</small></div>
-<div class="hs"><small>Fase ${fz()}</small><b>${W[wk()].n}</b><small>Mundo ${r.wi+1}/4 · piso ${l}/10</small></div><div class="hs"><small>Poder</small><b class="pw">${power()}</b></div><div class="hs"><small>Oro</small><b class="gold">${r.gold}</b></div><button class="ghost sm" data-act="book">Bitácora</button>${S.screen==='map'?`<button class="ghost sm" data-act="inv">Inventario${(r.inv||[]).length?' · '+r.inv.length:''}</button><button class="ghost sm" data-act="home">Sala</button>`:''}</div>`}
+<div class="hs"><small>Fase ${fz()}</small><b>${W[wk()].n}</b><small>Mundo ${r.wi+1}/4 · piso ${l}/10</small></div><div class="hs"><small>Poder</small><b class="pw">${power()}</b></div><div class="hs"><small>Oro</small><b class="gold">${r.gold}</b></div><div class="hs" title="Cristales por elemento. Se usan en el yunque."><small>Cristales</small><b class="crh">${crTxt()}</b></div><button class="ghost sm" data-act="book">Bitácora</button>${S.screen==='map'?`<button class="ghost sm" data-act="inv">Inventario${(r.inv||[]).length?' · '+r.inv.length:''}</button><button class="ghost sm" data-act="home">Sala</button>`:''}</div>`}
 
 function render(){const sc=S.screen;let h='';
  if(!cur||sc==='perfil'){S.screen='perfil';h=vPerfil()}else if(sc==='home')h=vHome();else if(sc==='hogar')h=vHogar();else if(sc==='mascota')h=vMascota();else if(sc==='pick')h=vPick();else if(sc==='end')h=vEnd();
@@ -698,6 +717,10 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  case 'rename':{const n=($('#pname2').value||'').trim().slice(0,16);if(n){meta.name=n;saveMeta()}break}
  case 'buy':{const c=CON[v];if(meta.fama>=c.cost&&!meta.con[v]){meta.fama-=c.cost;meta.con[v]=1;saveMeta()}break}
  case 'cont':case 'skip':r.pending=null;break;
+ case 'fe':p.fe=v;break;
+ case 'ft':p.ft=v;break;
+ case 'temp':{const w=v[0]==='p'?(r.party[+v.slice(1)]||{}).w:(r.inv||[])[+v.slice(1)];const cr=CRC();if(w&&w.e&&cr[w.e]>=3&&(w.x||0)<TMAX){cr[w.e]-=3;w.x=(w.x||0)+1}break}
+ case 'forja':{const [rr,c,g]=FORJA[+v];if(crTot()<c||r.gold<g)break;const cr=CRC();let left=c;while(left>0){const k=Object.keys(cr).reduce((m,x)=>cr[x]>cr[m]?x:m);cr[k]--;left--}r.gold-=g;const name=pick(WPN[p.ft]);meta.book.wp[name+'|'+rr]=1;saveMeta();r.pending={kind:'arma',ev:'El yunque truena. Forjaste un arma nueva.',w:{name,t:p.ft,r:rr,e:p.fe}};break}
  case 'discard':if(p.next)toFork(p.nf);else r.pending=null;break;
  case 'equip':{const u0=r.party[+v];if(u0.w)(r.inv=r.inv||[]).push(u0.w);u0.w=p.w}if(p.next)toFork(p.nf);else r.pending=null;break;
  case 'power':{const b=r.party.map(mhp);r.powers.push(v);meta.book.pw[v]=1;saveMeta();r.party.forEach((u,i)=>u.hp+=mhp(u)-b[i]);r.pending=null;break}
