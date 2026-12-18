@@ -81,7 +81,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button:dis
 .mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
 @media(max-width:820px){.mapwrap{grid-template-columns:minmax(0,1fr)}}
 .mapbox{max-height:72vh;overflow-y:auto;border-radius:22px;background:linear-gradient(#0f4256,#082430);border:1px solid var(--line)}
-.map{position:relative}.web line.sp{stroke:#9fe8ff22;stroke-width:1}.web polygon.ring{fill:none;stroke:#9fe8ff22;stroke-width:1}
+.map{position:relative}.web line.br{stroke:#9fe8ff0d;stroke-width:120;stroke-linecap:round}.web line.sp{stroke:#9fe8ff22;stroke-width:1}.web polygon.ring{fill:none;stroke:#9fe8ff22;stroke-width:1}
 .web .node{width:40px;height:40px}.web .node svg{width:20px;height:20px}.web .node.big{width:50px;height:50px}
 .knot{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#9fe8ff55}
 .core{position:absolute;left:50%;top:50%;width:46px;height:46px;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;color:#00e5ff;border:2px solid #00e5ff;background:#0b0620;box-shadow:0 0 18px #00e5ff66}.core svg{width:24px;height:24px}
@@ -463,14 +463,13 @@ const rollEv=()=>wpick([['',20],['neblina',16],['sangre',16],['estrellas',16],['
 const mk=n=>n.mk||(n.mk=pick(W[wk()].minis));
 const angd=(a,b)=>Math.abs(((a-b+540)%360)-180);
 const NL=13;
-function genMap(wi){const L=[],CNT=[4,4,5,5,6,6,7,7,8,8,9,9,4];
- for(let l=0;l<NL;l++){const n=CNT[l],off=Math.random()*360;let ty;
+function genMap(wi){const L=[],NB=4,off=R(0,8)*10;
+ for(let l=0;l<NL;l++){const lanes=[...Array(NB)].map(()=>l===0||l===NL-1?1:Math.random()<(l===1?.45:.72)?2:1),n=lanes.reduce((a,b)=>a+b,0);let ty;
   if(l===NL-1)ty=Array(n).fill('boss');else if(l===NL-2&&wi===0)ty=Array(n).fill('cura');
   else{ty=[];for(let i=0;i<n;i++)ty.push(l===0?['combate','reclutar','arma','combate'][i]:wpick(TYPES));if(l===6)ty[R(0,n-1)]='mini';if(l===0)ty=shuffle(ty)}
-  const used=new Set();L.push(ty.map((t,i)=>{let a=Math.round(((off+i*360/n+(Math.random()-.5)*(360/n)*.35+360)%360)/10)*10%360;while(used.has(a))a=(a+10)%360;used.add(a);return{id:l+'-'+i,l,i,t,a,to:[]}}))}
+  const row=[];let i=0;lanes.forEach((ln,b)=>{for(let k=0;k<ln;k++){const a=((off+b*90+(ln===1?0:k?10:-10))+360)%360;row.push({id:l+'-'+i,l,i,t:ty[i],a,b,k:ln===1?-1:k,to:[]});i++}});L.push(row)}
  for(let l=0;l<NL-1;l++){const A=L[l],B=L[l+1];
-  A.forEach(a=>{const sb=[...B].sort((p,q)=>angd(p.a,a.a)-angd(q.a,a.a));a.to.push(sb[0].id);if(sb[1]&&Math.random()<.55&&angd(sb[1].a,a.a)<360/A.length)a.to.push(sb[1].id)});
-  B.forEach(b=>{if(!A.some(a=>a.to.includes(b.id))){const near=A.reduce((m,a)=>angd(a.a,b.a)<angd(m.a,b.a)?a:m);near.to.push(b.id)}})}
+  A.forEach(a=>{const nx=B.filter(x=>x.b===a.b);if(nx.length===1)a.to.push(nx[0].id);else if(a.k<0)nx.forEach(x=>a.to.push(x.id));else{const same=nx.find(x=>x.k===a.k),oth=nx.find(x=>x.k!==a.k);a.to.push(same.id);if(Math.random()<.35)a.to.push(oth.id)}})}
  const NR=['cura','arma','poder','yunque','reclutar','misterio'];
  for(let l=1;l<NL-1;l++)L[l].forEach(b=>{if(b.t==='mini'||(l===NL-2&&wi===0))return;const bad=new Set(L[l-1].filter(a=>a.to.includes(b.id)).map(a=>a.t));if(l===NL-3&&wi===0)bad.add('cura');if(!NR.includes(b.t)||!bad.has(b.t))return;const ok=TYPES.filter(([t])=>!bad.has(t)||!NR.includes(t));b.t=wpick(ok)});
  return L}
@@ -729,9 +728,10 @@ function vHogar(){const own=CPETS.filter(p=>(meta.pets||{})[p.id]),show=own.slic
 <h3>Mundos</h3><div class="worlds">${Object.keys(W).map(k=>meta.worlds[k]?`<div class="world on"><b>${W[k].n}</b><span>${W[k].d}</span></div>`:`<div class="world"><b>???</b><span>Mundo sin descubrir</span></div>`).join('')}</div>
 <div class="casa"><h3>Contratos</h3><p>Fama: <b class="fama">${meta.fama}</b>. Ganas fama al terminar cada expedición, por pisos, enemigos vencidos y oro. Con fama firmas contratos que traen más variedad, no más poder.</p>
 <div class="cards">${Object.entries(CON).map(([k,c])=>`<div class="card"><b>${c.n}</b><span>${c.d}</span>${meta.con[k]?'<span class="ok">Firmado</span>':`<button class="btn sm" data-act="buy:${k}" ${meta.fama<c.cost?'disabled':''}>Firmar · ${c.cost} fama</button>`}</div>`).join('')}</div></div></section>`}
-const VER='0.66';
+const VER='0.67';
 const NOTAS=[
- ['0.66','Hoy',['Botón Reiniciar run en el mapa: vuelves al piso 1 con el mismo campeón (misma clase, elemento y rareza), desde nivel 1 y sin recompensas.','Aura de rareza más grande en Tu grupo.']],
+ ['0.67','Hoy',['Mapa en 4 ramas: desde el centro salen 4 caminos, uno por dirección. Cada casilla solo conecta con las que tiene justo adelante en su misma rama, así siempre sabes a dónde vas.']],
+ ['0.66','',['Botón Reiniciar run en el mapa: vuelves al piso 1 con el mismo campeón (misma clase, elemento y rareza), desde nivel 1 y sin recompensas.','Aura de rareza más grande en Tu grupo.']],
  ['0.65','',['Nombres genéricos por clase según su rasgo: Maga Sabia, Guerrero Feroz, Arquera Certera… Los legendarios conservan su nombre especial.','En Tu grupo cada héroe brilla con el aura del color de su rareza y la muestra escrita.']],
  ['0.64','',['Jefes animados: el Dragón aletea (más rápido cuando vuela) y mueve la cola, el Leviatán hace olas, el Mictlán mece su penacho, la Araña mueve las patas.','Ataques en área visibles: aliento de fuego, ola de marea, viento de ánimas, lluvia de lanzas y tormenta de hilos.']],
  ['0.63','',['Mascotas de las deidades rediseñadas y animadas: el alebrije de Quetzalcóatl ahora es una serpiente emplumada con alas que aletean, el cachorro de Sekhmet trae un disco solar que gira, y la cría de Jörmungandr es una serpiente enroscada con runas que brillan.','El dragón de Ignaris aletea y mueve la cola.']],
@@ -767,11 +767,11 @@ function vPick(){const ro=S.pickRole;
  const ids=Object.keys(HER).filter(k=>HER[k].role===ro);
  return`<section><h2>${ri(ro)} Elige tu ${ro.toLowerCase()}</h2><p class="mut">Uno por elemento.</p><div class="cards">${ids.map(id=>HER[id].c&&!meta.con[HER[id].c]?`<div class="card lockc">${who(id)}<small class="mut">Requiere el ${CON[HER[id].c].n.toLowerCase()}</small></div>`:heroCard(id,'pick:'+id,(S.pickRar||{})[id]||0)).join('')}</div><div class="acts"><button class="ghost" data-act="prole:">Cambiar rol</button></div></section>`}
 function synRow(){const s=syns(S.run.party);return`<div class="syn"><h3>Sinergias</h3>${s.length?s.map(x=>`<span class="chip on"><b>${x.n}</b> · ${x.d}</span>`).join(''):'<p class="mut">Ninguna activa. Prueba 2 tanques, 2 arqueras, 2 mágicos, o tanque + físico + mágico.</p>'}</div>`}
-function vMap(){const r=S.run,re=r.pending?[]:reach(),SZ=1200,P=200,C=SZ/2+P,R0=SZ/2,rad=l=>R0*(.17+l*.792/(NL-1)),sa=a=>Math.round(a/10)*10%360,pt=(a,l)=>{const t=(a-90)*Math.PI/180;return{x:C+Math.cos(t)*rad(l),y:C+Math.sin(t)*rad(l)}},pos=n=>pt(sa(n.a),n.l);
+function vMap(){const r=S.run,re=r.pending?[]:reach(),SZ=1700,P=160,C=SZ/2+P,R0=SZ/2,rad=l=>R0*(.17+l*.792/(NL-1)),sa=a=>Math.round(a/10)*10%360,pt=(a,l)=>{const t=(a-90)*Math.PI/180;return{x:C+Math.cos(t)*rad(l),y:C+Math.sin(t)*rad(l)}},pos=n=>pt(sa(n.a),n.l);
  const U=[...new Set(r.map.flat().map(n=>sa(n.a)))].sort((a,b)=>a-b);
- const route=(a,b)=>{const A=sa(a.a),B=sa(b.a),l2=b.l,P=[pos(a),pt(A,l2)];let i=U.indexOf(A);const j=U.indexOf(B),n=U.length,fw=(j-i+n)%n,st=fw<=n-fw?1:-1;while(i!==j){i=(i+st+n)%n;P.push(pt(U[i],l2))}return'M'+P.map(q=>q.x.toFixed(1)+' '+q.y.toFixed(1)).join('L')};
+ const route=(a,b)=>{const p=pos(a),q=pos(b);return`M${p.x.toFixed(1)} ${p.y.toFixed(1)}L${q.x.toFixed(1)} ${q.y.toFixed(1)}`};
  const fog=!!r.fog||r.ev==='neblina',vis=n=>!fog||r.seen.includes(n.id)||re.includes(n.id)||n.t==='boss';
- let web='';U.forEach(a=>{const q=pt(a,NL-1+.6);web+=`<line x1="${C}" y1="${C}" x2="${q.x}" y2="${q.y}" class="sp"/>`});
+ let web='';r.map[0].forEach(n=>{const q=pt(sa(n.a),NL-1+.35);web+=`<line x1="${C}" y1="${C}" x2="${q.x}" y2="${q.y}" class="br"/>`});U.forEach(a=>{const q=pt(a,NL-1+.6);web+=`<line x1="${C}" y1="${C}" x2="${q.x}" y2="${q.y}" class="sp"/>`});
  for(let l=0;l<NL;l++){web+=`<polygon points="${U.map(a=>{const q=pt(a,l);return q.x.toFixed(1)+','+q.y.toFixed(1)}).join(' ')}" class="ring"/>`}
  let lines='',nodes='',hot='';
  r.map[0].forEach(b=>{if(!vis(b))return;const q=pos(b),cl=r.seen.includes(b.id)?'on':re.includes(b.id)?'nx':'';lines+=`<path d="M${C} ${C}L${q.x} ${q.y}" class="${cl}"/>`});
