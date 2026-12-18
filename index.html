@@ -475,13 +475,13 @@ const rollEv=()=>wpick([['',20],['neblina',16],['sangre',16],['estrellas',16],['
 const mk=n=>n.mk||(n.mk=pick(W[wk()].minis));
 const angd=(a,b)=>Math.abs(((a-b+540)%360)-180);
 const NL=13;
-function genMap(wi){const L=[],o0=R(0,8)*10,D=10,lanes=l=>l===0||l===NL-1?[0]:l%2?[-1,1]:[-2,0,2];
+function genMap(wi){const L=[],o0=R(0,8)*10,D=10,WD=[1,2,3,4,3,4,3,4,3,4,3,2,1],lanes=l=>{const w=WD[l]||1;return[...Array(w)].map((_,k)=>-(w-1)+2*k)};
  for(let l=0;l<NL;l++){const ps=lanes(l),n=ps.length*4;let ty;
   if(l===NL-1)ty=Array(n).fill('boss');else if(l===NL-2&&wi===0)ty=Array(n).fill('cura');
   else{ty=[];for(let i=0;i<n;i++)ty.push(l===0?['combate','reclutar','arma','combate'][i]:wpick(TYPES));if(l===6)ty[R(0,n-1)]='mini';if(l===0)ty=shuffle(ty)}
-  const row=[];let i=0;for(let q=0;q<4;q++)ps.forEach(pp=>{row.push({id:l+'-'+i,l,i,t:ty[i],a:((o0+q*90+pp*D)%360+360)%360,q,p:pp,to:[]});i++});L.push(row)}
+  const row=[];let i=0;for(let q=0;q<4;q++)ps.forEach(pp=>{row.push({id:l+'-'+i,l,i,t:ty[i],a:((o0+q*90+pp*D)%360+360)%360,q,p:pp,o:o0,to:[]});i++});L.push(row)}
  for(let l=0;l<NL-1;l++){const A=L[l],B=L[l+1];
-  A.forEach(a=>{const nx=B.filter(b=>b.q===a.q).sort((x,y)=>Math.abs(x.p-a.p)-Math.abs(y.p-a.p)||x.p-y.p);nx.slice(0,2).forEach(b=>a.to.push(b.id))})}
+  A.forEach(a=>{B.filter(b=>b.q===a.q&&Math.abs(b.p-a.p)===1).forEach(b=>a.to.push(b.id))})}
  const NR=['cura','arma','poder','yunque','reclutar','misterio'];
  for(let l=1;l<NL-1;l++)L[l].forEach(b=>{if(b.t==='mini'||(l===NL-2&&wi===0))return;const bad=new Set(L[l-1].filter(a=>a.to.includes(b.id)).map(a=>a.t));if(l===NL-3&&wi===0)bad.add('cura');if(!NR.includes(b.t)||!bad.has(b.t))return;const ok=TYPES.filter(([t])=>!bad.has(t)||!NR.includes(t));b.t=wpick(ok)});
  return L}
@@ -740,9 +740,10 @@ function vHogar(){const own=CPETS.filter(p=>(meta.pets||{})[p.id]),show=own.slic
 <h3>Mundos</h3><div class="worlds">${Object.keys(W).map(k=>meta.worlds[k]?`<div class="world on"><b>${W[k].n}</b><span>${W[k].d}</span></div>`:`<div class="world"><b>???</b><span>Mundo sin descubrir</span></div>`).join('')}</div>
 <div class="casa"><h3>Contratos</h3><p>Fama: <b class="fama">${meta.fama}</b>. Ganas fama al terminar cada expedición, por pisos, enemigos vencidos y oro. Con fama firmas contratos que traen más variedad, no más poder.</p>
 <div class="cards">${Object.entries(CON).map(([k,c])=>`<div class="card"><b>${c.n}</b><span>${c.d}</span>${meta.con[k]?'<span class="ok">Firmado</span>':`<button class="btn sm" data-act="buy:${k}" ${meta.fama<c.cost?'disabled':''}>Firmar · ${c.cost} fama</button>`}</div>`).join('')}</div></div></section>`}
-const VER='0.69';
+const VER='0.70';
 const NOTAS=[
- ['0.69','Hoy',['Se quitó la tabla de elementos de arriba del mapa (ya se explica en los cristales).','Tu grupo se ve más transparente sobre el mapa; al pasar el mouse se ve completo.']],
+ ['0.70','Hoy',['Caminos como en tu dibujo: de cada casilla salen dos caminos rectos en V hacia adelante, uno a cada lado, y cada uno se vuelve a abrir en dos. Al final se cierran hacia el jefe.']],
+ ['0.69','',['Se quitó la tabla de elementos de arriba del mapa (ya se explica en los cristales).','Tu grupo se ve más transparente sobre el mapa; al pasar el mouse se ve completo.']],
  ['0.68','',['El mapa ocupa toda la pantalla; el HUD y Tu grupo flotan encima.','Sin barras de desplazamiento: arrastra para moverte y usa la rueda del mouse para hacer zoom.','Los caminos de luz van en línea recta a la casilla siguiente.']],
  ['0.67','',['La telaraña sigue igual, pero los caminos ahora se abren como un cono: desde cada casilla tienes dos opciones justo adelante, una a cada lado, y de cada una salen otras dos.']],
  ['0.66','',['Botón Reiniciar run en el mapa: vuelves al piso 1 con el mismo campeón (misma clase, elemento y rareza), desde nivel 1 y sin recompensas.','Aura de rareza más grande en Tu grupo.']],
@@ -781,8 +782,8 @@ function vPick(){const ro=S.pickRole;
  const ids=Object.keys(HER).filter(k=>HER[k].role===ro);
  return`<section><h2>${ri(ro)} Elige tu ${ro.toLowerCase()}</h2><p class="mut">Uno por elemento.</p><div class="cards">${ids.map(id=>HER[id].c&&!meta.con[HER[id].c]?`<div class="card lockc">${who(id)}<small class="mut">Requiere el ${CON[HER[id].c].n.toLowerCase()}</small></div>`:heroCard(id,'pick:'+id,(S.pickRar||{})[id]||0)).join('')}</div><div class="acts"><button class="ghost" data-act="prole:">Cambiar rol</button></div></section>`}
 function synRow(){const s=syns(S.run.party);return`<div class="syn"><h3>Sinergias</h3>${s.length?s.map(x=>`<span class="chip on"><b>${x.n}</b> · ${x.d}</span>`).join(''):'<p class="mut">Ninguna activa. Prueba 2 tanques, 2 arqueras, 2 mágicos, o tanque + físico + mágico.</p>'}</div>`}
-function vMap(){const r=S.run,re=r.pending?[]:reach(),SZ=1200,P=200,C=SZ/2+P,R0=SZ/2,rad=l=>R0*(.17+l*.792/(NL-1)),sa=a=>Math.round(a/10)*10%360,pt=(a,l)=>{const t=(a-90)*Math.PI/180;return{x:C+Math.cos(t)*rad(l),y:C+Math.sin(t)*rad(l)}},pos=n=>pt(sa(n.a),n.l);
- const U=[...new Set(r.map.flat().map(n=>sa(n.a)))].sort((a,b)=>a-b);
+function vMap(){const r=S.run,re=r.pending?[]:reach(),SZ=2000,P=160,C=SZ/2+P,R0=SZ/2,rad=l=>R0*(.12+l*.84/(NL-1)),DR=rad(1)-rad(0),sa=a=>Math.round(a/10)*10%360,pt=(a,l)=>{const t=(a-90)*Math.PI/180;return{x:C+Math.cos(t)*rad(l),y:C+Math.sin(t)*rad(l)}},pos=n=>n.o!=null&&n.p!=null?pt(n.o+n.q*90+Math.asin(Math.max(-.95,Math.min(.95,n.p*DR*.85/rad(n.l))))*180/Math.PI,n.l):pt(sa(n.a),n.l);
+ const U=[...Array(24)].map((_,k)=>k*15);
  const route=(a,b)=>{const p=pos(a),q=pos(b);return`M${p.x.toFixed(1)} ${p.y.toFixed(1)}L${q.x.toFixed(1)} ${q.y.toFixed(1)}`};
  const fog=!!r.fog||r.ev==='neblina',vis=n=>!fog||r.seen.includes(n.id)||re.includes(n.id)||n.t==='boss';
  let web='';U.forEach(a=>{const q=pt(a,NL-1+.6);web+=`<line x1="${C}" y1="${C}" x2="${q.x}" y2="${q.y}" class="sp"/>`});
@@ -870,8 +871,8 @@ function render(){{const v=document.getElementById('ver');if(v)v.textContent='Ti
 
 const NORM=()=>Object.keys(W).filter(k=>k!=='nexo');
 const toFork=nf=>{const r=S.run;r.pending={kind:'fork',nf,opts:nf?shuffle(NORM()).slice(0,2):r.route.length>=3?['nexo']:shuffle(NORM().filter(k=>!r.route.includes(k))).slice(0,2)}};
-const mapZ=()=>{if(S.mz==null){const vw=innerWidth,vh=innerHeight;S.mz=Math.max(.35,Math.min(1,Math.min(vw,vh-60)/1600))}return S.mz};
-document.addEventListener('wheel',e=>{const mb=e.target.closest('#mapbox');if(!mb)return;e.preventDefault();const m=mb.querySelector('.map');if(!m)return;const z0=mapZ(),z=Math.max(.3,Math.min(1.8,z0*Math.exp(-e.deltaY*.0015)));if(z===z0)return;const r0=m.getBoundingClientRect(),mx=(e.clientX-r0.left)/(r0.width/m.offsetWidth),my=(e.clientY-r0.top)/(r0.height/m.offsetHeight);S.mz=z;m.style.zoom=z;const r1=m.getBoundingClientRect(),k=r1.width/m.offsetWidth;mb.scrollLeft+=r1.left+mx*k-e.clientX;mb.scrollTop+=r1.top+my*k-e.clientY},{passive:false});
+const mapZ=()=>{if(S.mz==null)S.mz=.75;return S.mz};
+document.addEventListener('wheel',e=>{const mb=e.target.closest('#mapbox');if(!mb)return;e.preventDefault();const m=mb.querySelector('.map');if(!m)return;const z0=mapZ(),z=Math.max(.25,Math.min(1.6,z0*Math.exp(-e.deltaY*.0015)));if(z===z0)return;const r0=m.getBoundingClientRect(),mx=(e.clientX-r0.left)/(r0.width/m.offsetWidth),my=(e.clientY-r0.top)/(r0.height/m.offsetHeight);S.mz=z;m.style.zoom=z;const r1=m.getBoundingClientRect(),k=r1.width/m.offsetWidth;mb.scrollLeft+=r1.left+mx*k-e.clientX;mb.scrollTop+=r1.top+my*k-e.clientY},{passive:false});
 {let drag=null,moved=false;
  document.addEventListener('pointerdown',e=>{const mb=e.target.closest('#mapbox');if(!mb||e.pointerType!=='mouse'||e.button!==0)return;drag={mb,x:e.clientX,y:e.clientY,l:mb.scrollLeft,t:mb.scrollTop};moved=false});
  document.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved&&Math.abs(dx)+Math.abs(dy)>6){moved=true;drag.mb.classList.add('grabbing')}if(moved){drag.mb.scrollLeft=drag.l-dx;drag.mb.scrollTop=drag.t-dy;e.preventDefault()}});
