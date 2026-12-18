@@ -740,9 +740,10 @@ function vHogar(){const own=CPETS.filter(p=>(meta.pets||{})[p.id]),show=own.slic
 <h3>Mundos</h3><div class="worlds">${Object.keys(W).map(k=>meta.worlds[k]?`<div class="world on"><b>${W[k].n}</b><span>${W[k].d}</span></div>`:`<div class="world"><b>???</b><span>Mundo sin descubrir</span></div>`).join('')}</div>
 <div class="casa"><h3>Contratos</h3><p>Fama: <b class="fama">${meta.fama}</b>. Ganas fama al terminar cada expedición, por pisos, enemigos vencidos y oro. Con fama firmas contratos que traen más variedad, no más poder.</p>
 <div class="cards">${Object.entries(CON).map(([k,c])=>`<div class="card"><b>${c.n}</b><span>${c.d}</span>${meta.con[k]?'<span class="ok">Firmado</span>':`<button class="btn sm" data-act="buy:${k}" ${meta.fama<c.cost?'disabled':''}>Firmar · ${c.cost} fama</button>`}</div>`).join('')}</div></div></section>`}
-const VER='0.68';
+const VER='0.69';
 const NOTAS=[
- ['0.68','Hoy',['El mapa ocupa toda la pantalla; el HUD y Tu grupo flotan encima.','Sin barras de desplazamiento: arrastra para moverte y usa la rueda del mouse para hacer zoom.','Los caminos de luz van en línea recta a la casilla siguiente.']],
+ ['0.69','Hoy',['Se quitó la tabla de elementos de arriba del mapa (ya se explica en los cristales).']],
+ ['0.68','',['El mapa ocupa toda la pantalla; el HUD y Tu grupo flotan encima.','Sin barras de desplazamiento: arrastra para moverte y usa la rueda del mouse para hacer zoom.','Los caminos de luz van en línea recta a la casilla siguiente.']],
  ['0.67','',['La telaraña sigue igual, pero los caminos ahora se abren como un cono: desde cada casilla tienes dos opciones justo adelante, una a cada lado, y de cada una salen otras dos.']],
  ['0.66','',['Botón Reiniciar run en el mapa: vuelves al piso 1 con el mismo campeón (misma clase, elemento y rareza), desde nivel 1 y sin recompensas.','Aura de rareza más grande en Tu grupo.']],
  ['0.65','',['Nombres genéricos por clase según su rasgo: Maga Sabia, Guerrero Feroz, Arquera Certera… Los legendarios conservan su nombre especial.','En Tu grupo cada héroe brilla con el aura del color de su rareza y la muestra escrita.']],
@@ -857,7 +858,7 @@ function hud(){const r=S.run,l=r.at?nodeOf(r.at).l+1:0,d=meta.deity&&DEI[meta.de
 function render(){{const v=document.getElementById('ver');if(v)v.textContent='Time Weaver v'+VER}queueMicrotask(()=>document.body.classList.toggle('mapfull',S.screen==='map'&&!!S.run&&!S.run.combat));const sc=S.screen;let h='';
  if(!cur||sc==='perfil'){S.screen='perfil';h=vPerfil()}else if(sc==='home')h=vHome();else if(sc==='hogar')h=vHogar();else if(sc==='mascota')h=vMascota();else if(sc==='notas')h=vNotas();else if(sc==='pick')h=vPick();else if(sc==='end')h=vEnd();
  else if(sc==='combat'&&S.run&&S.run.combat)h=vCombat();
- else if(S.run){S.screen='map';h=`<section class="mapwrap"><div><p class="hint">${S.run.at?'Elige tu siguiente camino.':'Elige por dónde empezar.'} Cada ícono te dice a qué vas.</p><p class="elchart">${['agua','tierra','fuego','planta','agua'].map(k=>eb(k)+' '+EL[k].n).join(' <b>›</b> ')} <span class="mut">· el de la izquierda le gana al siguiente</span></p>${vMap()}</div>${vParty()}</section><div class="zhint">Rueda del mouse: zoom · Arrastra: mover</div>`;if(S.run.pending)h+=`<div class="ov"><div class="box" role="dialog">${vPending()}</div></div>`}
+ else if(S.run){S.screen='map';h=`<section class="mapwrap"><div><p class="hint">${S.run.at?'Elige tu siguiente camino.':'Elige por dónde empezar.'} Cada ícono te dice a qué vas.</p>${vMap()}</div>${vParty()}</section><div class="zhint">Rueda del mouse: zoom · Arrastra: mover</div>`;if(S.run.pending)h+=`<div class="ov"><div class="box" role="dialog">${vPending()}</div></div>`}
  else{S.screen='home';h=vHome()}
  if(S.screen==='home'&&!meta.deity)h+=vDeity();
  if(S.q===2)h+=`<div class="ov"><div class="box" role="dialog"><h2>¿Reiniciar la expedición?</h2><p>Vuelves al piso 1 con el mismo campeón, desde nivel 1. Esta partida se borra sin recompensas.</p><div class="acts"><button class="btn" data-act="rsty">Reiniciar</button><button class="ghost" data-act="qno">Seguir jugando</button></div></div></div>`;
