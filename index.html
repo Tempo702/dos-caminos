@@ -463,14 +463,13 @@ const rollEv=()=>wpick([['',20],['neblina',16],['sangre',16],['estrellas',16],['
 const mk=n=>n.mk||(n.mk=pick(W[wk()].minis));
 const angd=(a,b)=>Math.abs(((a-b+540)%360)-180);
 const NL=13;
-function genMap(wi){const L=[],CNT=[4,4,5,5,6,6,7,7,8,8,9,9,4];
- for(let l=0;l<NL;l++){const n=CNT[l],off=Math.random()*360;let ty;
+function genMap(wi){const L=[],o0=R(0,8)*10,D=10,lanes=l=>l===0||l===NL-1?[0]:l%2?[-1,1]:[-2,0,2];
+ for(let l=0;l<NL;l++){const ps=lanes(l),n=ps.length*4;let ty;
   if(l===NL-1)ty=Array(n).fill('boss');else if(l===NL-2&&wi===0)ty=Array(n).fill('cura');
   else{ty=[];for(let i=0;i<n;i++)ty.push(l===0?['combate','reclutar','arma','combate'][i]:wpick(TYPES));if(l===6)ty[R(0,n-1)]='mini';if(l===0)ty=shuffle(ty)}
-  const used=new Set();L.push(ty.map((t,i)=>{let a=Math.round(((off+i*360/n+(Math.random()-.5)*(360/n)*.35+360)%360)/10)*10%360;while(used.has(a))a=(a+10)%360;used.add(a);return{id:l+'-'+i,l,i,t,a,to:[]}}))}
+  const row=[];let i=0;for(let q=0;q<4;q++)ps.forEach(pp=>{row.push({id:l+'-'+i,l,i,t:ty[i],a:((o0+q*90+pp*D)%360+360)%360,q,p:pp,to:[]});i++});L.push(row)}
  for(let l=0;l<NL-1;l++){const A=L[l],B=L[l+1];
-  A.forEach(a=>{const sb=[...B].sort((p,q)=>angd(p.a,a.a)-angd(q.a,a.a));a.to.push(sb[0].id);if(sb[1]&&Math.random()<.55&&angd(sb[1].a,a.a)<360/A.length)a.to.push(sb[1].id)});
-  B.forEach(b=>{if(!A.some(a=>a.to.includes(b.id))){const near=A.reduce((m,a)=>angd(a.a,b.a)<angd(m.a,b.a)?a:m);near.to.push(b.id)}})}
+  A.forEach(a=>{const nx=B.filter(b=>b.q===a.q).sort((x,y)=>Math.abs(x.p-a.p)-Math.abs(y.p-a.p)||x.p-y.p);nx.slice(0,2).forEach(b=>a.to.push(b.id))})}
  const NR=['cura','arma','poder','yunque','reclutar','misterio'];
  for(let l=1;l<NL-1;l++)L[l].forEach(b=>{if(b.t==='mini'||(l===NL-2&&wi===0))return;const bad=new Set(L[l-1].filter(a=>a.to.includes(b.id)).map(a=>a.t));if(l===NL-3&&wi===0)bad.add('cura');if(!NR.includes(b.t)||!bad.has(b.t))return;const ok=TYPES.filter(([t])=>!bad.has(t)||!NR.includes(t));b.t=wpick(ok)});
  return L}
@@ -729,9 +728,10 @@ function vHogar(){const own=CPETS.filter(p=>(meta.pets||{})[p.id]),show=own.slic
 <h3>Mundos</h3><div class="worlds">${Object.keys(W).map(k=>meta.worlds[k]?`<div class="world on"><b>${W[k].n}</b><span>${W[k].d}</span></div>`:`<div class="world"><b>???</b><span>Mundo sin descubrir</span></div>`).join('')}</div>
 <div class="casa"><h3>Contratos</h3><p>Fama: <b class="fama">${meta.fama}</b>. Ganas fama al terminar cada expedición, por pisos, enemigos vencidos y oro. Con fama firmas contratos que traen más variedad, no más poder.</p>
 <div class="cards">${Object.entries(CON).map(([k,c])=>`<div class="card"><b>${c.n}</b><span>${c.d}</span>${meta.con[k]?'<span class="ok">Firmado</span>':`<button class="btn sm" data-act="buy:${k}" ${meta.fama<c.cost?'disabled':''}>Firmar · ${c.cost} fama</button>`}</div>`).join('')}</div></div></section>`}
-const VER='0.66';
+const VER='0.67';
 const NOTAS=[
- ['0.66','Hoy',['Botón Reiniciar run en el mapa: vuelves al piso 1 con el mismo campeón (misma clase, elemento y rareza), desde nivel 1 y sin recompensas.','Aura de rareza más grande en Tu grupo.']],
+ ['0.67','Hoy',['La telaraña sigue igual, pero los caminos ahora se abren como un cono: desde cada casilla tienes dos opciones justo adelante, una a cada lado, y de cada una salen otras dos.']],
+ ['0.66','',['Botón Reiniciar run en el mapa: vuelves al piso 1 con el mismo campeón (misma clase, elemento y rareza), desde nivel 1 y sin recompensas.','Aura de rareza más grande en Tu grupo.']],
  ['0.65','',['Nombres genéricos por clase según su rasgo: Maga Sabia, Guerrero Feroz, Arquera Certera… Los legendarios conservan su nombre especial.','En Tu grupo cada héroe brilla con el aura del color de su rareza y la muestra escrita.']],
  ['0.64','',['Jefes animados: el Dragón aletea (más rápido cuando vuela) y mueve la cola, el Leviatán hace olas, el Mictlán mece su penacho, la Araña mueve las patas.','Ataques en área visibles: aliento de fuego, ola de marea, viento de ánimas, lluvia de lanzas y tormenta de hilos.']],
  ['0.63','',['Mascotas de las deidades rediseñadas y animadas: el alebrije de Quetzalcóatl ahora es una serpiente emplumada con alas que aletean, el cachorro de Sekhmet trae un disco solar que gira, y la cría de Jörmungandr es una serpiente enroscada con runas que brillan.','El dragón de Ignaris aletea y mueve la cola.']],
