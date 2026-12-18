@@ -22,7 +22,7 @@ body.mapfull .mapwrap,body.mapfull .mapwrap>div{pointer-events:none}
 body.mapfull .mapwrap>div>*:not(#mapbox),body.mapfull .panel,body.mapfull .top,body.mapfull .hudbar{pointer-events:auto;position:relative;z-index:2}
 body.mapfull #mapbox{pointer-events:auto}
 body.mapfull .hint,body.mapfull .elchart,body.mapfull .lore,body.mapfull .fogmsg{display:table;background:#0b0614c8;padding:4px 10px;border-radius:10px;backdrop-filter:blur(3px)}
-body.mapfull .panel{background:#120a22d9;backdrop-filter:blur(4px)}
+body.mapfull .panel{background:#120a2266;backdrop-filter:blur(2px);opacity:.72;transition:opacity .2s}body.mapfull .panel:hover{opacity:1;background:#120a22cc}
 body.mapfull .hudbar{backdrop-filter:blur(4px);background:#120a22d9}
 body.mapfull{overflow:hidden}
 #mapbox{scrollbar-width:none;display:flex}#mapbox::-webkit-scrollbar{display:none}#mapbox>.map{margin:auto;flex:none}
@@ -742,7 +742,7 @@ function vHogar(){const own=CPETS.filter(p=>(meta.pets||{})[p.id]),show=own.slic
 <div class="cards">${Object.entries(CON).map(([k,c])=>`<div class="card"><b>${c.n}</b><span>${c.d}</span>${meta.con[k]?'<span class="ok">Firmado</span>':`<button class="btn sm" data-act="buy:${k}" ${meta.fama<c.cost?'disabled':''}>Firmar · ${c.cost} fama</button>`}</div>`).join('')}</div></div></section>`}
 const VER='0.69';
 const NOTAS=[
- ['0.69','Hoy',['Se quitó la tabla de elementos de arriba del mapa (ya se explica en los cristales).']],
+ ['0.69','Hoy',['Se quitó la tabla de elementos de arriba del mapa (ya se explica en los cristales).','Tu grupo se ve más transparente sobre el mapa; al pasar el mouse se ve completo.']],
  ['0.68','',['El mapa ocupa toda la pantalla; el HUD y Tu grupo flotan encima.','Sin barras de desplazamiento: arrastra para moverte y usa la rueda del mouse para hacer zoom.','Los caminos de luz van en línea recta a la casilla siguiente.']],
  ['0.67','',['La telaraña sigue igual, pero los caminos ahora se abren como un cono: desde cada casilla tienes dos opciones justo adelante, una a cada lado, y de cada una salen otras dos.']],
  ['0.66','',['Botón Reiniciar run en el mapa: vuelves al piso 1 con el mismo campeón (misma clase, elemento y rareza), desde nivel 1 y sin recompensas.','Aura de rareza más grande en Tu grupo.']],
